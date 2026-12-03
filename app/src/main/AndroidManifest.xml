@@ -14,6 +14,7 @@
 	<uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+	<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 	<!-- Yomiko: sideloaded build — needed to see and install Tachiyomi / Mihon /
 	     Keiyoushi / Aniyomi / Dantotsu extension packages. -->
 	<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -76,6 +77,13 @@
 				android:name="android.app.default_searchable"
 				android:value="com.nyora.hasan72341.search.ui.multi.MultiSearchActivity" />
 		</activity>
+		<service
+			android:name=".main.ui.assistant.FloatingAssistantService"
+			android:exported="false" />
+		<activity
+			android:name=".main.ui.assistant.AssistantChatActivity"
+			android:exported="false" />
+
 		<activity
 			android:name="com.nyora.hasan72341.details.ui.DetailsActivity"
 			android:exported="true">
