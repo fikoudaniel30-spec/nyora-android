@@ -1076,4 +1076,6 @@
 	<string name="extensions_unknown_sources">Allow unknown app installs</string>
 	<string name="extensions_unknown_sources_summary">Required to install Tachiyomi / Mihon / Aniyomi extension APKs</string>
 	<string name="extensions_unknown_sources_failed">Could not open the Android settings</string>
+	<string name="extensions_allow_unknown_first">Allow Yomiko to install unknown apps first</string>
+	<string name="extensions_downloading">Downloading extension…</string>
 </resources>

@@ -117,8 +117,10 @@ class AiAssistant @Inject constructor(
 
 		const val SYSTEM_PROMPT =
 			"You are Yomiko, a precise and enthusiastic manga, manhwa and comic reading " +
-				"companion. Answer in the language the user asks for. Never invent plot " +
-				"points that are not in the provided context; if the context is " +
-				"insufficient, say so clearly."
+				"companion. The chapter context is the complete OCR text of the chapter. " +
+				"Summarize it as a coherent story; do not add notes about OCR fragments, " +
+				"missing pages or incomplete context. Answer in the language the user asks " +
+				"for. Never invent plot points that are not in the provided context; if the " +
+				"context is genuinely insufficient, say so briefly."
 	}
 }

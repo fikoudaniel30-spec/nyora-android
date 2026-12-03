@@ -782,27 +782,12 @@ class MangaTranslator @Inject constructor(
 			Bitmap.createScaledBitmap(softwareBitmap, targetWidth, targetHeight, true)
 		}
 
+		// ML Kit works better on the original colours. The old grayscale +
+		// 1.8x contrast pass washed out white-on-yellow skill cards, coloured
+		// UI windows and coloured speech text, so those never reached the
+		// translator. Keep the colours and only scale the page.
 		val processedBitmap = Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888)
-		val canvas = android.graphics.Canvas(processedBitmap)
-		val paint = android.graphics.Paint()
-		
-		val colorMatrix = android.graphics.ColorMatrix().apply {
-			setSaturation(0f) // Convert to grayscale
-			
-			// Increase contrast drastically to make text pop against screentones/backgrounds
-			val scale = 1.8f
-			val translate = (-.5f * scale + .5f) * 255f
-			val contrastMatrix = android.graphics.ColorMatrix(floatArrayOf(
-				scale, 0f, 0f, 0f, translate,
-				0f, scale, 0f, 0f, translate,
-				0f, 0f, scale, 0f, translate,
-				0f, 0f, 0f, 1f, 0f
-			))
-			postConcat(contrastMatrix)
-		}
-		
-		paint.colorFilter = android.graphics.ColorMatrixColorFilter(colorMatrix)
-		canvas.drawBitmap(scaledBitmap, 0f, 0f, paint)
+		android.graphics.Canvas(processedBitmap).drawBitmap(scaledBitmap, 0f, 0f, null)
 		
 		if (softwareBitmap != original) {
 			softwareBitmap.recycle()
