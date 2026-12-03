@@ -873,4 +873,9 @@
     <string name="ai_test_connection">Tester la connexion IA</string>
     <string name="ai_test_success">Connexion IA OK</string>
     <string name="ai_test_failure">Échec de la connexion IA : %1$s</string>
+    <string name="extensions_install">Installer une extension APK</string>
+    <string name="extensions_install_summary">Installer un paquet d\'extension Tachiyomi / Mihon / Keiyoushi / Aniyomi / Dantotsu</string>
+    <string name="extensions_rescan">Rescanner les extensions installées</string>
+    <string name="extensions_rescan_summary">Détecter les extensions installées par d\'autres applications</string>
+    <string name="extensions_rescan_done">Extensions rescannées</string>
 </resources>
