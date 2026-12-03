@@ -1055,4 +1055,25 @@
 	<string name="extensions_rescan">Rescan installed extensions</string>
 	<string name="extensions_rescan_summary">Detect extensions installed by other apps</string>
 	<string name="extensions_rescan_done">Extensions rescanned</string>
+	<string name="extensions">Extensions</string>
+	<string name="extensions_summary">Add repositories and install sources from Tachiyomi, Mihon, Aniyomi and Dantotsu</string>
+	<string name="extensions_installed">Installed extensions</string>
+	<string name="extensions_add_repo">Add repository</string>
+	<string name="extensions_add_repo_summary">Paste a Keiyoushi, Mihon or Aniyomi index URL</string>
+	<string name="extensions_browse">Browse repository</string>
+	<string name="extensions_browse_summary">Install extensions from your repositories</string>
+	<string name="extensions_repo_type">Repository type</string>
+	<string name="extensions_type_mihon">Tachiyomi / Mihon / Keiyoushi</string>
+	<string name="extensions_type_aniyomi">Aniyomi / Dantotsu</string>
+	<string name="extensions_repo_url_hint">https://…/index.min.json</string>
+	<string name="extensions_repo_added">Repository added: %1$s</string>
+	<string name="extensions_repo_exists">This repository is already added</string>
+	<string name="extensions_repo_failed">Could not add repository: %1$s</string>
+	<string name="extensions_repo_invalid">Invalid repository URL</string>
+	<string name="extensions_no_available">No extensions found. Add a repository first.</string>
+	<string name="extensions_install_failed">Could not install this extension</string>
+	<string name="extensions_none_installed">No extension installed yet</string>
+	<string name="extensions_unknown_sources">Allow unknown app installs</string>
+	<string name="extensions_unknown_sources_summary">Required to install Tachiyomi / Mihon / Aniyomi extension APKs</string>
+	<string name="extensions_unknown_sources_failed">Could not open the Android settings</string>
 </resources>
