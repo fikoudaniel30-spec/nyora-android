@@ -902,4 +902,6 @@
     <string name="extensions_unknown_sources">Autoriser l\'installation d\'APK inconnus</string>
     <string name="extensions_unknown_sources_summary">Nécessaire pour installer les extensions Tachiyomi / Mihon / Aniyomi</string>
     <string name="extensions_unknown_sources_failed">Impossible d\'ouvrir les paramètres Android</string>
+    <string name="extensions_allow_unknown_first">Autorisez d\'abord Yomiko à installer des applications inconnues</string>
+    <string name="extensions_downloading">Téléchargement de l\'extension…</string>
 </resources>
