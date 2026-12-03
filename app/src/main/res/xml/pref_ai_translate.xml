@@ -42,7 +42,6 @@
 		app:useSimpleSummaryProvider="true" />
 
 	<PreferenceCategory
-		android:dependency="ai_translate_enabled"
 		android:title="@string/ai_service_configuration_title">
 
 		<EditTextPreference
@@ -63,6 +62,10 @@
 			android:summary="@string/ai_model_summary"
 			android:title="@string/ai_model_title"
 			app:useSimpleSummaryProvider="true" />
+
+		<Preference
+			android:key="ai_test_connection"
+			android:title="@string/ai_test_connection" />
 
 	</PreferenceCategory>
 
