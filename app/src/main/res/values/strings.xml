@@ -1021,6 +1021,11 @@
     <string name="ai_ask_hint">Ask about this chapter…</string>
     <string name="ai_send">Send</string>
     <string name="ai_speak">Read aloud</string>
+    <string name="ai_settings_title">AI &amp; translation</string>
+    <string name="ai_settings_summary">Translation, chapter summaries, page explanations and chat</string>
+    <string name="ai_test_connection">Test AI connection</string>
+    <string name="ai_test_success">AI connection OK</string>
+    <string name="ai_test_failure">AI connection failed: %1$s</string>
     <string name="ai_translate_enabled_title">Enable page translation</string>
     <string name="ai_auto_translate_title">Instant translation</string>
     <string name="ai_auto_translate_summary">Automatically translate pages as they load in the reader.</string>
