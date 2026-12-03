@@ -1,4 +1,4 @@
 <resources>
-	<string name="app_name" translatable="false">Nyora Dev</string>
+	<string name="app_name" translatable="false">Yomiko</string>
 	<string name="strict_mode">Strict mode</string>
 </resources>

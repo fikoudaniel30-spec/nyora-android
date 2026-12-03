@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 """Generate the Yomiko launcher icon at build time.
 
-The Android source tree ships Nyora's PNG mipmaps. Rather than committing
-binary files, this script redraws every density before Gradle runs on CI:
-a dark gradient background, a purple-to-cyan "Y", and a cyan sparkle.
+The Android source tree ships Nyora's PNG mipmaps in both the main and debug
+source sets. Rather than committing binary files, this script redraws every
+density before Gradle runs on CI: a dark gradient background, a purple-to-cyan
+"Y", and a cyan sparkle.
 """
 import os
 
 from PIL import Image, ImageDraw
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "app", "src", "main", "res"))
+BASE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ROOTS = [
+    os.path.join(BASE, "app", "src", "main", "res"),
+    os.path.join(BASE, "app", "src", "debug", "res"),
+]
 SCALE = 4
 BG_TOP = (30, 18, 56)
 BG_BOTTOM = (11, 9, 16)
@@ -91,32 +96,39 @@ def centered(mark, canvas):
     return out
 
 
+def write_density(root, dpi, factor):
+    folder = os.path.join(root, f"mipmap-{dpi}")
+    os.makedirs(folder, exist_ok=True)
+    legacy = int(48 * factor)
+    adaptive = int(108 * factor)
+
+    bg = draw_background(legacy * SCALE).resize((legacy, legacy), Image.LANCZOS)
+    mark = draw_mark(legacy * SCALE).resize((legacy, legacy), Image.LANCZOS)
+    icon = Image.alpha_composite(bg, mark)
+    icon.save(os.path.join(folder, "ic_launcher.png"), "PNG")
+
+    rounded = Image.new("RGBA", (legacy, legacy), (0, 0, 0, 0))
+    rounded.paste(icon, (0, 0), rounded_mask(legacy))
+    rounded.save(os.path.join(folder, "ic_launcher_round.png"), "PNG")
+
+    fg = centered(draw_mark(adaptive * SCALE), adaptive)
+    fg.save(os.path.join(folder, "ic_launcher_foreground.png"), "PNG")
+
+    bg_solid = Image.new("RGBA", (adaptive, adaptive), lerp(BG_TOP, BG_BOTTOM, 0.5) + (255,))
+    bg_solid.save(os.path.join(folder, "ic_launcher_background.png"), "PNG")
+
+    mono = centered(draw_mark(adaptive * SCALE, monochrome=True), adaptive)
+    mono.save(os.path.join(folder, "ic_launcher_monochrome.png"), "PNG")
+
+
 def main():
     densities = {"mdpi": 1.0, "hdpi": 1.5, "xhdpi": 2.0, "xxhdpi": 3.0, "xxxhdpi": 4.0}
-    for dpi, factor in densities.items():
-        folder = os.path.join(ROOT, f"mipmap-{dpi}")
-        os.makedirs(folder, exist_ok=True)
-        legacy = int(48 * factor)
-        adaptive = int(108 * factor)
-
-        bg = draw_background(legacy * SCALE).resize((legacy, legacy), Image.LANCZOS)
-        mark = draw_mark(legacy * SCALE).resize((legacy, legacy), Image.LANCZOS)
-        icon = Image.alpha_composite(bg, mark)
-        icon.save(os.path.join(folder, "ic_launcher.png"), "PNG")
-
-        rounded = Image.new("RGBA", (legacy, legacy), (0, 0, 0, 0))
-        rounded.paste(icon, (0, 0), rounded_mask(legacy))
-        rounded.save(os.path.join(folder, "ic_launcher_round.png"), "PNG")
-
-        fg = centered(draw_mark(adaptive * SCALE), adaptive)
-        fg.save(os.path.join(folder, "ic_launcher_foreground.png"), "PNG")
-
-        bg_solid = Image.new("RGBA", (adaptive, adaptive), lerp(BG_TOP, BG_BOTTOM, 0.5) + (255,))
-        bg_solid.save(os.path.join(folder, "ic_launcher_background.png"), "PNG")
-
-        mono = centered(draw_mark(adaptive * SCALE, monochrome=True), adaptive)
-        mono.save(os.path.join(folder, "ic_launcher_monochrome.png"), "PNG")
-        print(f"{dpi}: legacy={legacy}px adaptive={adaptive}px")
+    for root in ROOTS:
+        if not os.path.isdir(root):
+            continue
+        for dpi, factor in densities.items():
+            write_density(root, dpi, factor)
+        print(f"{root}: {len(densities)} densities")
 
 
 if __name__ == "__main__":
