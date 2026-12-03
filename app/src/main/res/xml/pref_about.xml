@@ -6,7 +6,7 @@
 
 	<Preference
 		android:key="about_app_info"
-		android:title="Nyora"
+		android:title="Yomiko"
 		android:summary="Version 1.0 beta"
 		android:persistent="false" />
 
@@ -17,22 +17,13 @@
 		android:persistent="false" />
 
 	<Preference
-		android:title="Official website"
-		android:summary="nyora.xyz"
-		android:persistent="false">
-		<intent
-			android:action="android.intent.action.VIEW"
-			android:data="https://nyora.xyz" />
-	</Preference>
-
-	<Preference
 		android:icon="@drawable/ic_about_github"
 		android:title="Source code"
-		android:summary="Hasan72341/nyora-android"
+		android:summary="fikoudaniel30-spec/nyora-android"
 		android:persistent="false">
 		<intent
 			android:action="android.intent.action.VIEW"
-			android:data="https://github.com/Nyora-Manga/nyora-android" />
+			android:data="https://github.com/fikoudaniel30-spec/nyora-android" />
 	</Preference>
 
 	<PreferenceCategory android:title="Developer">
@@ -40,55 +31,39 @@
 		<Preference
 			android:key="about_developer"
 			android:icon="@drawable/ic_about_developer"
-			android:title="Md Hasan Raza"
-			android:summary="Creator of Nyora"
+			android:title="Lord8Mysteries"
+			android:summary="Creator of Yomiko"
 			android:persistent="false" />
-
-		<Preference
-			android:icon="@drawable/ic_about_instagram"
-			android:title="Instagram"
-			android:summary="@md_hasan_raza____"
-			android:persistent="false">
-			<intent
-				android:action="android.intent.action.VIEW"
-				android:data="https://www.instagram.com/md_hasan_raza____?igsh=MXZ6eTk2Y3FsNGs3aQ==" />
-		</Preference>
-
-		<Preference
-			android:icon="@drawable/ic_about_linkedin"
-			android:title="LinkedIn"
-			android:summary="md-hasan-raza"
-			android:persistent="false">
-			<intent
-				android:action="android.intent.action.VIEW"
-				android:data="https://www.linkedin.com/in/md-hasan-raza-8817372a7/" />
-		</Preference>
 
 		<Preference
 			android:icon="@drawable/ic_about_github"
 			android:title="GitHub"
-			android:summary="Hasan72341"
+			android:summary="fikoudaniel30-spec"
 			android:persistent="false">
 			<intent
 				android:action="android.intent.action.VIEW"
-				android:data="https://github.com/Hasan72341" />
+				android:data="https://github.com/fikoudaniel30-spec" />
+		</Preference>
+	</PreferenceCategory>
+
+	<PreferenceCategory android:title="Credits">
+
+		<Preference
+			android:title="Nyora"
+			android:summary="The upstream AI manga reader Yomiko is forked from"
+			android:persistent="false">
+			<intent
+				android:action="android.intent.action.VIEW"
+				android:data="https://github.com/Nyora-Manga/nyora-android" />
 		</Preference>
 
 		<Preference
-			android:icon="@drawable/ic_about_email"
-			android:title="Email"
-			android:summary="hasanraza96@outlook.com"
+			android:title="Kotatsu"
+			android:summary="The reader engine Nyora and Yomiko are built on"
 			android:persistent="false">
 			<intent
 				android:action="android.intent.action.VIEW"
-				android:data="mailto:hasanraza96@outlook.com" />
+				android:data="https://github.com/KotatsuApp/Kotatsu" />
 		</Preference>
-
 	</PreferenceCategory>
-
-	<Preference
-		android:summary="Nyora — your manga library, everywhere. Available on Android, Windows, macOS, Linux, iOS and the web."
-		android:selectable="false"
-		android:persistent="false" />
-
 </PreferenceScreen>
