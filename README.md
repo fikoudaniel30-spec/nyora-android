@@ -5,30 +5,39 @@
 ### Read anything. Understand everything.
 
 **Yomiko** is a free, open-source, AI-powered manga / manhwa / manhua / comic reader for Android.
-It is a fork of [Nyora](https://github.com/Nyora-Manga/nyora-android) — itself a fork of [Kotatsu](https://github.com/KotatsuApp/Kotatsu) — rebuilt around two ideas: **universal source import** and an **AI that actually helps you read**.
+A fork of [Nyora](https://github.com/Nyora-Manga/nyora-android) — itself a fork of [Kotatsu](https://github.com/KotatsuApp/Kotatsu) — built around universal source import and an AI that actually helps you read.
 
 Author: **Lord8Mysteries**
+
+[**Download the latest APK**](https://github.com/fikoudaniel30-spec/nyora-android/releases/latest)
 
 </div>
 
 ---
 
-## Why Yomiko
+## Features
 
-- **Universal sources.** 1100+ built-in sources, plus native support for Tachiyomi / Mihon / Keiyoushi extensions and Aniyomi / Dantotsu extensions. Import your library from Kotatsu, Nyora, Tachiyomi, Mihon and Dantotsu.
-- **AI that does more than translate.** Whole-page translation, page explanations, chapter summaries, a context-aware chat about the story, and text-to-speech.
-- **Bring your own AI.** Any OpenAI-compatible endpoint: OpenAI, OpenRouter, Gemini (OpenAI-compatible), Ollama, LM Studio, vLLM, Groq, and more. Set the base URL, key and model in Settings.
-- **Free forever.** No ads, no tracking, no subscription, no account required to read.
-- **Yours.** Offline downloads, local CBZ / CBR / PDF, per-title reader settings, AMOLED, app-lock and incognito mode.
+### AI that does more than translate
 
-## Status
+- **Whole-page translation**, typeset back over the original art.
+- **Chapter summaries** — get the plot, the characters and the cliffhanger in seconds.
+- **Page explanations** — understand what happens, who speaks, and the emotional tone.
+- **Chat about the story** — ask questions with the chapter as context.
+- **Read aloud** — text-to-speech for every AI answer.
+- **Bring your own AI** — any OpenAI-compatible endpoint: OpenAI, OpenRouter, Gemini (OpenAI-compatible), Ollama, LM Studio, vLLM, Groq. Set the base URL, key and model in **Settings → AI & translation**, then use **Test AI connection**.
 
-This is an early fork. The first builds focus on:
+### Universal sources
 
-- Yomiko branding and a reproducible GitHub Actions APK build
-- The AI assistant: translate, explain a page, summarize a chapter, chat about the story, read aloud
-- Universal backup import: Kotatsu, Nyora, Tachiyomi / Mihon, Dantotsu / Aniyomi
-- Keeping the existing Nyora strengths: 1100+ sources, Tachiyomi/Mihon extension compatibility, offline downloads, local files
+- **1100+ built-in sources** from the Nyora / Kotatsu data-driven engine.
+- Native **Tachiyomi / Mihon / Keiyoushi** extension support.
+- **Aniyomi / Dantotsu** extension packages.
+- **In-app import**: Settings → Sources → **Install extension APK**, then **Rescan installed extensions**.
+- Local CBZ / CBR / PDF, offline downloads, per-title reader settings.
+
+### Free and open
+
+- No ads, no tracking, no subscription, no account required to read.
+- GPLv3. Built on Nyora and Kotatsu; all credits are in the About screen and below.
 
 ## Build
 
