@@ -60,6 +60,10 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() = prefs.getString(KEY_THEME, null)?.toIntOrNull()
 			?: AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
 
+	fun setTheme(value: Int) {
+		prefs.edit { putString(KEY_THEME, value.toString()) }
+	}
+
 	val colorScheme: ColorScheme
 		get() = prefs.getEnumValue(KEY_COLOR_THEME, ColorScheme.default)
 
@@ -97,6 +101,10 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 	var isAiTranslateOffline: Boolean
 		get() = prefs.getBoolean(KEY_AI_TRANSLATE_OFFLINE, false)
 		set(value) = prefs.edit { putBoolean(KEY_AI_TRANSLATE_OFFLINE, value) }
+
+	var isFloatingAssistantEnabled: Boolean
+		get() = prefs.getBoolean(KEY_FLOATING_ASSISTANT, false)
+		set(value) = prefs.edit { putBoolean(KEY_FLOATING_ASSISTANT, value) }
 
 	fun isAiTranslateEnabledForManga(mangaId: String): Boolean {
 		return prefs.getBoolean("ai_translate_enabled_manga_$mangaId", true)
@@ -898,6 +906,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_AI_MODEL = "ai_model"
 		const val KEY_AI_TARGET_LANG = "ai_target_lang"
 		const val KEY_AI_TRANSLATE_OFFLINE = "ai_translate_offline"
+	const val KEY_FLOATING_ASSISTANT = "floating_assistant_enabled"
 
 		// keys for non-persistent preferences
 		const val KEY_APP_VERSION = "app_version"

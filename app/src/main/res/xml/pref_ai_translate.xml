@@ -6,6 +6,12 @@
 
 	<SwitchPreferenceCompat
 		android:defaultValue="false"
+		android:key="floating_assistant_enabled"
+		android:summary="@string/floating_assistant_summary"
+		android:title="@string/floating_assistant" />
+
+	<SwitchPreferenceCompat
+		android:defaultValue="false"
 		android:key="ai_translate_enabled"
 		android:title="@string/ai_translate_enabled_title" />
 
