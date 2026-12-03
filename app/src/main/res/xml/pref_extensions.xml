@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	android:title="@string/extensions">
+
+	<Preference
+		android:key="extensions_installed"
+		android:persistent="false"
+		android:title="@string/extensions_installed" />
+
+	<Preference
+		android:key="extensions_add_repo"
+		android:persistent="false"
+		android:summary="@string/extensions_add_repo_summary"
+		android:title="@string/extensions_add_repo" />
+
+	<Preference
+		android:key="extensions_browse"
+		android:persistent="false"
+		android:summary="@string/extensions_browse_summary"
+		android:title="@string/extensions_browse" />
+
+	<Preference
+		android:key="extensions_install_apk"
+		android:persistent="false"
+		android:summary="@string/extensions_install_summary"
+		android:title="@string/extensions_install" />
+
+	<Preference
+		android:key="extensions_rescan"
+		android:persistent="false"
+		android:summary="@string/extensions_rescan_summary"
+		android:title="@string/extensions_rescan" />
+
+	<Preference
+		android:key="extensions_unknown_sources"
+		android:persistent="false"
+		android:summary="@string/extensions_unknown_sources_summary"
+		android:title="@string/extensions_unknown_sources" />
+
+</PreferenceScreen>

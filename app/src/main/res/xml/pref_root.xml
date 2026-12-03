@@ -15,6 +15,13 @@
         android:title="@string/remote_sources" />
 
     <PreferenceScreen
+        android:fragment="com.nyora.hasan72341.settings.extensions.ExtensionsSettingsFragment"
+        android:icon="@drawable/ic_manga_source"
+        android:key="extensions"
+        android:title="@string/extensions"
+        android:summary="@string/extensions_summary" />
+
+    <PreferenceScreen
         android:fragment="com.nyora.hasan72341.settings.ReaderSettingsFragment"
         android:icon="@drawable/ic_book_page"
         android:key="reader"
