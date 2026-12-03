@@ -2,9 +2,11 @@ package com.nyora.hasan72341.reader.ui
 
 import android.speech.tts.TextToSpeech
 import android.view.LayoutInflater
+import androidx.annotation.StringRes
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.nyora.hasan72341.R
 import com.nyora.hasan72341.ai.data.ChatMessage
 import com.nyora.hasan72341.databinding.SheetAiAssistantBinding
 import kotlinx.coroutines.launch
@@ -27,10 +29,10 @@ class AiAssistantSheet(
 	init {
 		setContentView(binding.root)
 		binding.buttonSummarize.setOnClickListener {
-			runAction { viewModel.summarizeCurrentChapter() }
+			runAction(R.string.ai_analyzing_chapter) { viewModel.summarizeCurrentChapter() }
 		}
 		binding.buttonExplain.setOnClickListener {
-			runAction { viewModel.explainCurrentPage() }
+			runAction(R.string.ai_analyzing_page) { viewModel.explainCurrentPage() }
 		}
 		binding.buttonSend.setOnClickListener { sendQuestion() }
 		binding.buttonSpeak.setOnClickListener { speak(lastAnswer) }
@@ -41,9 +43,9 @@ class AiAssistantSheet(
 		}
 	}
 
-	private fun runAction(action: suspend () -> Result<String>) {
+	private fun runAction(@StringRes statusRes: Int, action: suspend () -> Result<String>) {
 		binding.progress.isVisible = true
-		binding.output.text = ""
+		binding.output.text = activity.getString(statusRes)
 		activity.lifecycleScope.launch {
 			val result = action()
 			binding.progress.isVisible = false
@@ -63,6 +65,7 @@ class AiAssistantSheet(
 		}
 		binding.input.text?.clear()
 		binding.progress.isVisible = true
+		binding.output.text = activity.getString(R.string.ai_thinking)
 		val previous = history.toList()
 		history += ChatMessage("user", question)
 		activity.lifecycleScope.launch {
@@ -83,7 +86,9 @@ class AiAssistantSheet(
 			return
 		}
 		if (tts == null) {
-			tts = TextToSpeech(activity) { status ->
+			// Application context: the TTS engine can outlive ReaderActivity and
+			// must not retain a destroyed activity (LeakCanary TextToSpeech$Connection).
+			tts = TextToSpeech(activity.applicationContext) { status ->
 				if (status == TextToSpeech.SUCCESS) {
 					tts?.language = Locale.getDefault()
 					tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "yomiko-ai")

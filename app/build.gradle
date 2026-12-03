@@ -111,11 +111,11 @@ android {
 	}
 
 	defaultConfig {
-		applicationId 'com.nyora.hasan72341'
+		applicationId 'app.yomiko'
 		minSdk = 23
 		targetSdk = 36
-		versionCode project.hasProperty('versionCode') ? project.property('versionCode').toInteger() : 28000
-        versionName project.hasProperty('versionName') ? project.property('versionName') : '2.8.0'
+		versionCode project.hasProperty('versionCode') ? project.property('versionCode').toInteger() : 1
+        versionName project.hasProperty('versionName') ? project.property('versionName') : '1.0.0'
         generatedDensities = []
 		testInstrumentationRunner 'com.nyora.hasan72341.HiltTestRunner'
 		buildConfigField "String", "SUPABASE_URL", "\"${supabaseEnv('SUPABASE_URL')}\""

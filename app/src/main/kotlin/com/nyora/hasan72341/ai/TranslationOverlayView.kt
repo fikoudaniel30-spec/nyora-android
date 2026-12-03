@@ -48,10 +48,10 @@ class TranslationOverlayView @JvmOverloads constructor(
 	private data class CachedDrawData(
 		val layout: StaticLayout?,
 		val expandedBgRectSource: RectF,
+		val bgColor: Int,
 		val textColor: Int,
 		val shadowColor: Int,
 		val cornerRadius: Float,
-		val blurRadius: Float,
 		val textSize: Float
 	)
 
@@ -67,7 +67,9 @@ class TranslationOverlayView @JvmOverloads constructor(
 	}
 
 	fun setBlocks(newBlocks: List<TranslatedBlock>) {
-		this.blocks = newBlocks
+		// A block with no translation must not paint an empty box over the art:
+		// until the MT/LLM pass produces text, leave the original page visible.
+		this.blocks = newBlocks.filter { it.translatedText.isNotBlank() }
 		rebuildCache()
 		invalidate()
 	}
@@ -132,10 +134,14 @@ class TranslationOverlayView @JvmOverloads constructor(
 			drawCache[cacheKey] = CachedDrawData(
 				layout = bestLayout,
 				expandedBgRectSource = bgRect,
+				bgColor = Color.rgb(
+					Color.red(block.backgroundColor),
+					Color.green(block.backgroundColor),
+					Color.blue(block.backgroundColor),
+				),
 				textColor = textColor,
 				shadowColor = shadowColor,
 				cornerRadius = (bgRect.height() * 0.35f).coerceIn(12f, 40f),
-				blurRadius = 6f,
 				textSize = textPaint.textSize
 			)
 		}
@@ -155,13 +161,13 @@ class TranslationOverlayView @JvmOverloads constructor(
 		canvas.translate(anchorPoint.x, anchorPoint.y)
 		canvas.scale(scale, scale)
 
-		bgPaint.maskFilter = android.graphics.BlurMaskFilter(6f, android.graphics.BlurMaskFilter.Blur.NORMAL)
+		bgPaint.maskFilter = null
 
 		// Pass 1: Draw all speech bubble backgrounds first
 		blocks.forEach { block ->
 			val cacheKey = "${block.id}_${block.state}_${block.translatedText.hashCode()}"
 			val cached = drawCache[cacheKey] ?: return@forEach
-			bgPaint.color = block.backgroundColor
+			bgPaint.color = cached.bgColor
 			canvas.drawRoundRect(cached.expandedBgRectSource, cached.cornerRadius, cached.cornerRadius, bgPaint)
 		}
 

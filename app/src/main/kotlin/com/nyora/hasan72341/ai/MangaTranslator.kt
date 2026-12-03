@@ -197,7 +197,7 @@ class MangaTranslator @Inject constructor(
 			
 			// Google-level Vision: Ensemble OCR with script-aware selection
 			val ocrResult = try {
-				ocrProvider.runEnsembleOcr(image)
+				ocrProvider.runEnsembleOcr(image, settings.aiSourceLang)
 			} finally {
 				processedForOcr.bitmap.recycle()
 			}
@@ -343,7 +343,12 @@ class MangaTranslator @Inject constructor(
 					}
 	
 					if (isAiRefinementConfigured()) {
-						translatePageDialoguesAtOnce(chapterId, pageIndex, currentBlocksState.value)
+						translatePageDialoguesAtOnce(
+							chapterId,
+							pageIndex,
+							currentBlocksState.value,
+							resolveSourceLanguage(listOf(ocrResult.language)),
+						)
 					}
 				} catch (e: Exception) {
 					android.util.Log.e("MangaTranslator", "MT failed for page $pageIndex", e)
@@ -361,7 +366,12 @@ class MangaTranslator @Inject constructor(
 						}
 					}
 					if (isAiRefinementConfigured()) {
-						translatePageDialoguesAtOnce(chapterId, pageIndex, currentBlocksState.value)
+						translatePageDialoguesAtOnce(
+							chapterId,
+							pageIndex,
+							currentBlocksState.value,
+							resolveSourceLanguage(listOf(ocrResult.language)),
+						)
 					}
 				}
 			}
@@ -388,7 +398,7 @@ class MangaTranslator @Inject constructor(
 				val processedForOcr = preprocessBitmapForOcr(bitmap, OCR_SCALE_FACTOR)
 				val image = InputImage.fromBitmap(processedForOcr.bitmap, 0)
 				val result = try {
-					ocrProvider.runEnsembleOcr(image)
+					ocrProvider.runEnsembleOcr(image, settings.aiSourceLang)
 				} finally {
 					processedForOcr.bitmap.recycle()
 				}
@@ -551,7 +561,8 @@ class MangaTranslator @Inject constructor(
 		}
 	}
 
-	private suspend fun translatePageDialoguesAtOnce(
+	@Suppress("unused")
+	private suspend fun translatePageDialoguesAtOnceLegacy(
 		chapterId: Long,
 		pageIndex: Int,
 		blocks: List<TranslatedBlock>
@@ -639,6 +650,94 @@ class MangaTranslator @Inject constructor(
 			}
 		} catch (e: Exception) {
 			android.util.Log.e("MangaTranslator", "Page $pageIndex LLM refinement failed", e)
+		}
+	}
+
+	/**
+	 * Translates one page's blocks through the configured LLM and applies the
+	 * result by block id. Unlike the legacy delimiter protocol, this survives
+	 * models that reorder, merge or add commentary: ids are explicit and a
+	 * missing id falls back to the best available draft.
+	 */
+	private suspend fun translatePageDialoguesAtOnce(
+		chapterId: Long,
+		pageIndex: Int,
+		blocks: List<TranslatedBlock>,
+		sourceLang: String,
+	) {
+		val chapterMap = chapterCache.getOrPut(chapterId) { ConcurrentHashMap() }
+		val unrefined = blocks.filter { block ->
+			block.state != TranslationState.REFINED &&
+				block.originalText.isNotBlank()
+		}
+		if (unrefined.isEmpty()) return
+
+		try {
+			val request = ChapterTranslationRequest(
+				source_lang = sourceLang,
+				target_lang = settings.aiTargetLang,
+				dialogues = unrefined.map { block ->
+					DialogueBlock(
+						id = block.id,
+						original = block.originalText,
+						mt_draft = block.translatedText.ifBlank { block.originalText },
+					)
+				},
+			)
+
+			val prompt = """
+				<instructions>
+				You are an elite, award-winning manga localizer.
+				Translate every dialogue block from $sourceLang to ${settings.aiTargetLang}.
+				Keep the exact id of every block. Do not merge, split, reorder or invent blocks.
+				Output ONLY a valid JSON object with this shape:
+				{"translations":[{"id":"p0_b0","translated":"..."}]}
+				</instructions>
+
+				<input>
+				${json.encodeToString(request)}
+				</input>
+			""".trimIndent()
+
+			val completion = aiRepository.getCompletion(
+				listOf(
+					ChatMessage("system", "You translate manga dialogue and return strict JSON only."),
+					ChatMessage("user", prompt),
+				),
+				useJsonMode = true,
+			).getOrThrow()
+
+			val response = json.decodeFromString<ChapterTranslationResponse>(completion)
+			val updates = mutableMapOf<String, String>()
+
+			response.translations.forEach { item ->
+				val translated = item.translated.trim()
+				if (translated.isNotEmpty()) {
+					chapterMap[item.id] = translated
+					updates[item.id] = translated
+					mtCache[chapterId]?.remove(item.id)
+				}
+			}
+
+			// Never leave a detected bubble without text: use the draft, then the
+			// original as the last resort, instead of rendering a blank white box.
+			unrefined.forEach { block ->
+				if (!updates.containsKey(block.id)) {
+					val fallback = block.translatedText.ifBlank { block.originalText }
+					if (fallback.isNotBlank()) {
+						chapterMap[block.id] = fallback
+						updates[block.id] = fallback
+					}
+				}
+			}
+
+			if (updates.isNotEmpty()) {
+				getMutableTranslationFlow(chapterId).emit(
+					TranslationUpdate(updates, TranslationState.REFINED),
+				)
+			}
+		} catch (e: Exception) {
+			android.util.Log.e("MangaTranslator", "Page $pageIndex JSON refinement failed", e)
 		}
 	}
 
@@ -810,7 +909,8 @@ class MangaTranslator @Inject constructor(
 			val samplePoints = listOf(Pair(box.left + 2, box.top + 2), Pair(box.right - 2, box.top + 2), Pair(box.left + 2, box.bottom - 2), Pair(box.right - 2, box.bottom - 2))
 			val colors = samplePoints.mapNotNull { (x, y) -> if (x in 0 until bitmap.width && y in 0 until bitmap.height) bitmap.getPixel(x, y) else null }
 			if (colors.isEmpty()) return Color.WHITE
-			colors.maxByOrNull { Color.red(it) + Color.green(it) + Color.blue(it) } ?: Color.WHITE
+			val raw = colors.maxByOrNull { Color.red(it) + Color.green(it) + Color.blue(it) } ?: Color.WHITE
+			Color.rgb(Color.red(raw), Color.green(raw), Color.blue(raw))
 		} catch (e: Exception) { Color.WHITE }
 	}
 

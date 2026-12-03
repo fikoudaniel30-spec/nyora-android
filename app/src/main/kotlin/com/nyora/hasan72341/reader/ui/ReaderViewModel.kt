@@ -705,14 +705,50 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
+    /**
+     * The AI needs the chapter's OCR text. If the user has not translated the
+     * whole chapter yet, load every page, OCR it and fill the translator cache
+     * before answering. This is what makes "Summarize chapter" actually see the
+     * chapter instead of a single bubble.
+     */
+    private suspend fun ensureCurrentChapterTranslated(): Result<Unit> = runCatching {
+        val state = readingState.value ?: error("Reader is not ready")
+        val chapter = chaptersLoader.peekChapter(state.chapterId) ?: error("Chapter not found")
+        val chapterKey = chapter.id.toChapterKey()
+        if (translator.hasChapterCached(chapterKey)) {
+            return@runCatching
+        }
+        val manga = mangaDetails.value?.toManga() ?: error("Manga is not loaded")
+        val repo = mangaRepositoryFactory.create(
+            com.nyora.hasan72341.core.model.MangaSource(manga.source.name),
+        )
+        val pages = repo.getPages(chapter)
+        val uris = pages.map { pageLoader.loadPage(it, force = false) }
+        val decoded = uris.map { pageLoader.convertBimap(it) }
+        translator.translateChapter(chapterKey, decoded)
+    }
+
     suspend fun summarizeCurrentChapter(): Result<String> {
         val state = uiState.value ?: return Result.failure(IllegalStateException("Reader is not ready"))
-        return aiAssistant.summarizeChapter(state.chapter.id.toChapterKey())
+        ensureCurrentChapterTranslated().onFailure { return Result.failure(it) }
+        val manga = mangaDetails.value?.toManga()
+        return aiAssistant.summarizeChapter(
+            chapterId = state.chapter.id.toChapterKey(),
+            mangaTitle = manga?.title.orEmpty(),
+            chapterTitle = state.chapter.title.orEmpty(),
+        )
     }
 
     suspend fun explainCurrentPage(): Result<String> {
         val state = uiState.value ?: return Result.failure(IllegalStateException("Reader is not ready"))
-        return aiAssistant.explainPage(state.chapter.id.toChapterKey(), state.currentPage)
+        ensureCurrentChapterTranslated().onFailure { return Result.failure(it) }
+        val manga = mangaDetails.value?.toManga()
+        return aiAssistant.explainPage(
+            chapterId = state.chapter.id.toChapterKey(),
+            pageIndex = state.currentPage,
+            mangaTitle = manga?.title.orEmpty(),
+            chapterTitle = state.chapter.title.orEmpty(),
+        )
     }
 
     suspend fun askAi(
@@ -720,6 +756,14 @@ class ReaderViewModel @Inject constructor(
         history: List<com.nyora.hasan72341.ai.data.ChatMessage>,
     ): Result<String> {
         val state = uiState.value ?: return Result.failure(IllegalStateException("Reader is not ready"))
-        return aiAssistant.chat(state.chapter.id.toChapterKey(), question, history)
+        ensureCurrentChapterTranslated().onFailure { return Result.failure(it) }
+        val manga = mangaDetails.value?.toManga()
+        return aiAssistant.chat(
+            chapterId = state.chapter.id.toChapterKey(),
+            question = question,
+            history = history,
+            mangaTitle = manga?.title.orEmpty(),
+            chapterTitle = state.chapter.title.orEmpty(),
+        )
     }
 }
