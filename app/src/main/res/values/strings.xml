@@ -1078,4 +1078,14 @@
 	<string name="extensions_unknown_sources_failed">Could not open the Android settings</string>
 	<string name="extensions_allow_unknown_first">Allow Yomiko to install unknown apps first</string>
 	<string name="extensions_downloading">Downloading extension…</string>
+	<string name="floating_assistant">Floating assistant</string>
+	<string name="floating_assistant_summary">Show a draggable bubble that opens Yomiko\'s assistant</string>
+	<string name="floating_assistant_permission">Allow Yomiko to display over other apps, then enable the assistant again.</string>
+	<string name="assistant_title">Yomiko assistant</string>
+	<string name="assistant_welcome">Ask me anything, or ask me to change the theme, the reader contrast, open settings or start a backup.</string>
+	<string name="assistant_input_hint">Ask Yomiko…</string>
+	<string name="assistant_send">Send</string>
+	<string name="assistant_close">Close</string>
+	<string name="assistant_theme_changed">Theme updated</string>
+	<string name="assistant_contrast_changed">Reader contrast updated</string>
 </resources>
