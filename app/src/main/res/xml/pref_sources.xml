@@ -58,4 +58,17 @@
         android:summary="@string/handle_links_summary"
         android:title="@string/handle_links" />
 
+    <Preference
+        android:key="extensions_install"
+        android:persistent="false"
+        android:summary="@string/extensions_install_summary"
+        android:title="@string/extensions_install"
+        app:allowDividerAbove="true" />
+
+    <Preference
+        android:key="extensions_rescan"
+        android:persistent="false"
+        android:summary="@string/extensions_rescan_summary"
+        android:title="@string/extensions_rescan" />
+
 </androidx.preference.PreferenceScreen>
