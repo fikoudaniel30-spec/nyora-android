@@ -75,6 +75,7 @@ class MangaTranslator @Inject constructor(
 	}
 
 	private val chapterCache = ConcurrentHashMap<Long, ConcurrentHashMap<String, String>>()
+	private val chapterDialoguesCache = ConcurrentHashMap<Long, List<DialogueBlock>>()
 	private val mtCache = ConcurrentHashMap<Long, ConcurrentHashMap<String, String>>()
 	private val pageBlocksCache = ConcurrentHashMap<Long, ConcurrentHashMap<Int, List<TranslatedBlock>>>()
 	private val translationFlows = ConcurrentHashMap<Long, MutableSharedFlow<TranslationUpdate>>()
@@ -101,6 +102,7 @@ class MangaTranslator @Inject constructor(
 
 	fun clearChapterContext(chapterId: Long) {
 		chapterCache.remove(chapterId)
+		chapterDialoguesCache.remove(chapterId)
 		translationFlows.remove(chapterId)
 		mtCache.remove(chapterId)
 		pageBlocksCache.remove(chapterId)
@@ -112,6 +114,30 @@ class MangaTranslator @Inject constructor(
 	fun hasChapterCached(chapterId: Long): Boolean {
 		val map = chapterCache[chapterId]
 		return map != null && map.isNotEmpty()
+	}
+
+	/**
+	 * Returns every dialogue block detected for a chapter, with the best
+	 * translation available (LLM-refined text when present, machine draft otherwise).
+	 */
+	fun getChapterDialogues(chapterId: Long): List<DialogueBlock> {
+		val fromChapter = chapterDialoguesCache[chapterId].orEmpty()
+		val fromPages = pageBlocksCache[chapterId]?.values?.flatten().orEmpty().map { block ->
+			DialogueBlock(
+				id = block.id,
+				original = block.originalText,
+				mt_draft = block.translatedText,
+			)
+		}
+		val merged = (fromChapter + fromPages).distinctBy { it.id }
+		val refined = chapterCache[chapterId]
+		return if (refined.isNullOrEmpty()) {
+			merged
+		} else {
+			merged.map { block ->
+				refined[block.id]?.let { block.copy(mt_draft = it) } ?: block
+			}
+		}
 	}
 
 	// Constant scale factor to help ML Kit read small variable-sized text
@@ -452,6 +478,8 @@ class MangaTranslator @Inject constructor(
 		} catch (e: Exception) {
 			android.util.Log.e("MangaTranslator", "Preload MT draft failed, falling back to OCR text", e)
 		}
+
+		chapterDialoguesCache[chapterId] = allDialogues.toList()
 
 		if (!isAiRefinementConfigured()) {
 			return@withContext
