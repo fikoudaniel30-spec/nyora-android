@@ -1015,6 +1015,12 @@
     <string name="translate_summary">Read foreign pages in your language with AI translation</string>
     <string name="account_sync_summary">Back up and sync your library across your devices</string>
     <string name="translate_page">Translate Page</string>
+    <string name="ai_assistant">AI assistant</string>
+    <string name="ai_summarize_chapter">Summarize chapter</string>
+    <string name="ai_explain_page">Explain this page</string>
+    <string name="ai_ask_hint">Ask about this chapter…</string>
+    <string name="ai_send">Send</string>
+    <string name="ai_speak">Read aloud</string>
     <string name="ai_translate_enabled_title">Enable page translation</string>
     <string name="ai_auto_translate_title">Instant translation</string>
     <string name="ai_auto_translate_summary">Automatically translate pages as they load in the reader.</string>
