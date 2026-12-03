@@ -881,4 +881,25 @@
     <string name="extensions_rescan">Rescanner les extensions installées</string>
     <string name="extensions_rescan_summary">Détecter les extensions installées par d\'autres applications</string>
     <string name="extensions_rescan_done">Extensions rescannées</string>
+    <string name="extensions">Extensions</string>
+    <string name="extensions_summary">Ajouter des dépôts et installer des sources Tachiyomi, Mihon, Aniyomi et Dantotsu</string>
+    <string name="extensions_installed">Extensions installées</string>
+    <string name="extensions_add_repo">Ajouter un dépôt</string>
+    <string name="extensions_add_repo_summary">Collez une URL d\'index Keiyoushi, Mihon ou Aniyomi</string>
+    <string name="extensions_browse">Parcourir le dépôt</string>
+    <string name="extensions_browse_summary">Installer des extensions depuis vos dépôts</string>
+    <string name="extensions_repo_type">Type de dépôt</string>
+    <string name="extensions_type_mihon">Tachiyomi / Mihon / Keiyoushi</string>
+    <string name="extensions_type_aniyomi">Aniyomi / Dantotsu</string>
+    <string name="extensions_repo_url_hint">https://…/index.min.json</string>
+    <string name="extensions_repo_added">Dépôt ajouté : %1$s</string>
+    <string name="extensions_repo_exists">Ce dépôt est déjà ajouté</string>
+    <string name="extensions_repo_failed">Impossible d\'ajouter le dépôt : %1$s</string>
+    <string name="extensions_repo_invalid">URL de dépôt invalide</string>
+    <string name="extensions_no_available">Aucune extension trouvée. Ajoutez d\'abord un dépôt.</string>
+    <string name="extensions_install_failed">Impossible d\'installer cette extension</string>
+    <string name="extensions_none_installed">Aucune extension installée pour le moment</string>
+    <string name="extensions_unknown_sources">Autoriser l\'installation d\'APK inconnus</string>
+    <string name="extensions_unknown_sources_summary">Nécessaire pour installer les extensions Tachiyomi / Mihon / Aniyomi</string>
+    <string name="extensions_unknown_sources_failed">Impossible d\'ouvrir les paramètres Android</string>
 </resources>
