@@ -45,7 +45,7 @@ jobs:
           python3 .github/scripts/make_icon.py
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace --no-build-cache --no-configuration-cache
+        run: ./gradlew assembleDebug -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }} --stacktrace --no-build-cache --no-configuration-cache
 
       - name: Prepare artifact
         run: |
