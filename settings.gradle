@@ -39,4 +39,4 @@ if (file('../../kotatsu-parsers-stripped').exists()) {
 include ':app'
 include ':engine'
 include ':translator'
-rootProject.name = "Nyora"
+rootProject.name = "Yomiko"
