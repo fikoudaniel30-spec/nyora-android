@@ -1047,4 +1047,9 @@
 	<string name="backup_restore_replace">Replace</string>
 	<string name="backup_replace_confirmation">Replace all portable Nyora data with this archive? This cannot be undone.</string>
 	<string name="backup_restore_preview">%1$d additions · %2$d updates · %3$d deletions · %4$d unchanged</string>
+	<string name="extensions_install">Install extension APK</string>
+	<string name="extensions_install_summary">Install a Tachiyomi / Mihon / Keiyoushi / Aniyomi / Dantotsu extension package</string>
+	<string name="extensions_rescan">Rescan installed extensions</string>
+	<string name="extensions_rescan_summary">Detect extensions installed by other apps</string>
+	<string name="extensions_rescan_done">Extensions rescanned</string>
 </resources>
