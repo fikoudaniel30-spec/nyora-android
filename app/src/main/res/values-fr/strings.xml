@@ -868,6 +868,9 @@
     <string name="ai_ask_hint">Pose une question sur ce chapitre…</string>
     <string name="ai_send">Envoyer</string>
     <string name="ai_speak">Lire à voix haute</string>
+    <string name="ai_analyzing_chapter">Analyse du chapitre…</string>
+    <string name="ai_analyzing_page">Analyse de la page…</string>
+    <string name="ai_thinking">Réflexion…</string>
     <string name="ai_settings_title">IA et traduction</string>
     <string name="ai_settings_summary">Traduction, résumés de chapitres, explications de pages et chat</string>
     <string name="ai_test_connection">Tester la connexion IA</string>
