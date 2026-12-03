@@ -207,13 +207,34 @@ class ExtensionsSettingsFragment : BasePreferenceFragment(R.string.extensions) {
 	}
 
 	private fun installExtension(extension: RepoAvailableExtension) {
+		val ctx = context ?: return
+		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
+			!ctx.packageManager.canRequestPackageInstalls()
+		) {
+			snack(R.string.extensions_allow_unknown_first)
+			openUnknownSources()
+			return
+		}
+		val progress = Snackbar.make(
+			requireView(),
+			R.string.extensions_downloading,
+			Snackbar.LENGTH_INDEFINITE,
+		)
+		progress.show()
 		viewLifecycleScope.launch {
-			val intent = runCatching { installService.createInstallIntent(extension) }.getOrNull()
-			if (intent == null) {
-				snack(R.string.extensions_install_failed)
-			} else {
-				runCatching { startActivity(intent) }
-					.onFailure { snack(R.string.extensions_install_failed) }
+			val result = runCatching { installService.createInstallIntent(extension) }
+			progress.dismiss()
+			result.onSuccess { intent ->
+				if (intent == null) {
+					snack(R.string.extensions_install_failed)
+				} else {
+					runCatching { startActivity(intent) }
+						.onFailure {
+							snack(it.message ?: getString(R.string.extensions_install_failed))
+						}
+				}
+			}.onFailure { error ->
+				snack(error.message ?: getString(R.string.extensions_install_failed))
 			}
 		}
 	}

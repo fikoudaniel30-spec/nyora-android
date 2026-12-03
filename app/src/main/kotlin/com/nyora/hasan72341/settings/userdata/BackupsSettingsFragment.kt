@@ -66,7 +66,20 @@ class BackupsSettingsFragment : BasePreferenceFragment(R.string.backup_restore),
             }
 
             AppSettings.KEY_RESTORE -> {
-				if (!backupSelectCall.tryLaunch(arrayOf(NyoraBackupFiles.MIME_TYPE))) {
+				// The document picker often reports a .nyorabk file as
+				// application/octet-stream (or does not know the custom MIME at
+				// all). Filtering only on the Nyora MIME hides the very file the
+				// app just saved. Show every file; the restore validates the
+				// extension and the archive contents.
+				if (!backupSelectCall.tryLaunch(
+						arrayOf(
+							NyoraBackupFiles.MIME_TYPE,
+							"application/octet-stream",
+							"application/zip",
+							"*/*",
+						),
+					)
+				) {
                     Snackbar.make(
                         listView, R.string.operation_not_supported, Snackbar.LENGTH_SHORT,
                     ).show()
