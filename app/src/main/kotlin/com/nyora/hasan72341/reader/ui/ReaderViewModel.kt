@@ -104,6 +104,7 @@ class ReaderViewModel @Inject constructor(
     downloadScheduler: DownloadWorker.Scheduler,
     private val mangaRepositoryFactory: MangaRepository.Factory,
     private val translator: com.nyora.hasan72341.ai.MangaTranslator,
+    private val aiAssistant: com.nyora.hasan72341.ai.AiAssistant,
     readerSettingsProducerFactory: ReaderSettings.Producer.Factory,
 ) : ChaptersPagesViewModel(
     settings = settings,
@@ -702,5 +703,23 @@ class ReaderViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    suspend fun summarizeCurrentChapter(): Result<String> {
+        val state = uiState.value ?: return Result.failure(IllegalStateException("Reader is not ready"))
+        return aiAssistant.summarizeChapter(state.chapter.id.toChapterKey())
+    }
+
+    suspend fun explainCurrentPage(): Result<String> {
+        val state = uiState.value ?: return Result.failure(IllegalStateException("Reader is not ready"))
+        return aiAssistant.explainPage(state.chapter.id.toChapterKey(), state.currentPage)
+    }
+
+    suspend fun askAi(
+        question: String,
+        history: List<com.nyora.hasan72341.ai.data.ChatMessage>,
+    ): Result<String> {
+        val state = uiState.value ?: return Result.failure(IllegalStateException("Reader is not ready"))
+        return aiAssistant.chat(state.chapter.id.toChapterKey(), question, history)
     }
 }
