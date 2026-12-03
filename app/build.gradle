@@ -231,11 +231,13 @@ dependencies {
 		// -DparsersVersionOverride=$(curl -s https://api.github.com/repos/kotatsu-redo/kotatsu-parsers-redo/commits/master -H "Accept: application/vnd.github.sha" | cut -c -10)
 		parsersVersion = System.getProperty('parsersVersionOverride')
 	}
-	// Full Kotatsu parser library: the complete MangaParserSource catalogue
-	// (1,256 entries, 882 non-broken in this build) instead of the stripped
-	// stub. The data-driven catalogue stays only for legacy `data:` IDs.
+	// Full Kotatsu parser library at the exact redo commit the app's parser
+	// ports are built against (the parent of the stripped fork, and the same
+	// commit pinned in libs.versions.parsers). This is the native 960-source
+	// catalogue (952 in the Futon version), not the 609-row data-driven
+	// reduction. The data-driven catalogue stays only for legacy `data:` IDs.
 	//noinspection UseTomlInstead
-	implementation("com.github.KotatsuApp:kotatsu-parsers:master-SNAPSHOT")
+	implementation("com.github.Nyora-Manga:kotatsu-parsers-stripped:${parsersVersion}")
 
     def composeBom = platform(libs.compose.bom)
     implementation composeBom
