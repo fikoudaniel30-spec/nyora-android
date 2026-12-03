@@ -35,7 +35,22 @@ class AiAssistant @Inject constructor(
 			}
 	}
 
-	suspend fun summarizeChapter(chapterId: Long): Result<String> = runCatching {
+	private fun titleLine(mangaTitle: String, chapterTitle: String): String {
+		return buildString {
+			if (mangaTitle.isNotBlank()) {
+				append("Manga: ").append(mangaTitle).append('\n')
+			}
+			if (chapterTitle.isNotBlank()) {
+				append("Chapter: ").append(chapterTitle).append('\n')
+			}
+		}
+	}
+
+	suspend fun summarizeChapter(
+		chapterId: Long,
+		mangaTitle: String,
+		chapterTitle: String,
+	): Result<String> = runCatching {
 		val context = chapterContext(chapterId)
 		require(context.isNotBlank()) { NO_CONTEXT }
 		aiRepository.getCompletion(
@@ -43,7 +58,8 @@ class AiAssistant @Inject constructor(
 				ChatMessage("system", SYSTEM_PROMPT),
 				ChatMessage(
 					"user",
-					"Summarize this manga chapter in ${settings.aiTargetLang}. " +
+					titleLine(mangaTitle, chapterTitle) +
+						"Summarize this manga chapter in ${settings.aiTargetLang}. " +
 						"Cover the plot, the characters, the tone, and the cliffhanger. " +
 						"Be concise but useful.\n\n$context",
 				),
@@ -51,7 +67,12 @@ class AiAssistant @Inject constructor(
 		).getOrThrow()
 	}
 
-	suspend fun explainPage(chapterId: Long, pageIndex: Int): Result<String> = runCatching {
+	suspend fun explainPage(
+		chapterId: Long,
+		pageIndex: Int,
+		mangaTitle: String,
+		chapterTitle: String,
+	): Result<String> = runCatching {
 		val context = pageContext(chapterId, pageIndex)
 		require(context.isNotBlank()) { NO_CONTEXT }
 		aiRepository.getCompletion(
@@ -59,7 +80,8 @@ class AiAssistant @Inject constructor(
 				ChatMessage("system", SYSTEM_PROMPT),
 				ChatMessage(
 					"user",
-					"Explain this manga page in ${settings.aiTargetLang}. " +
+					titleLine(mangaTitle, chapterTitle) +
+						"Explain this manga page in ${settings.aiTargetLang}. " +
 						"Describe what happens, who speaks, the emotional tone, and any " +
 						"cultural or visual reference the reader might miss.\n\n$context",
 				),
@@ -71,13 +93,18 @@ class AiAssistant @Inject constructor(
 		chapterId: Long,
 		question: String,
 		history: List<ChatMessage>,
+		mangaTitle: String,
+		chapterTitle: String,
 	): Result<String> = runCatching {
 		val context = chapterContext(chapterId)
 		val messages = buildList {
 			add(ChatMessage("system", SYSTEM_PROMPT))
-			if (context.isNotBlank()) {
-				add(ChatMessage("system", "Chapter context:\n$context"))
-			}
+			add(
+				ChatMessage(
+					"system",
+					titleLine(mangaTitle, chapterTitle) + "Chapter context:\n$context",
+				),
+			)
 			addAll(history)
 			add(ChatMessage("user", question))
 		}
@@ -86,7 +113,7 @@ class AiAssistant @Inject constructor(
 
 	private companion object {
 		const val NO_CONTEXT =
-			"No text detected yet. Translate a page first so the AI has context."
+			"No text could be detected in this chapter. Try translating a page first."
 
 		const val SYSTEM_PROMPT =
 			"You are Yomiko, a precise and enthusiastic manga, manhwa and comic reading " +
