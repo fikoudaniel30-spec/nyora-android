@@ -106,6 +106,8 @@ interface MangaRepository {
 		}
 
 		private fun createRepository(source: MangaSource): MangaRepository? = when (source) {
+			is MangaParserSource -> createParserRepository(source)
+
 			TestMangaSource -> TestMangaRepository(
 				loaderContext = loaderContext,
 				cache = contentCache,
@@ -123,6 +125,15 @@ interface MangaRepository {
 				}
 				null
 			}
+		}
+
+		private fun createParserRepository(source: MangaParserSource): MangaRepository {
+			val parser = org.koitharu.kotatsu.parsers.newParser(source, loaderContext)
+			return ParserMangaRepository(
+				parser = parser,
+				mirrorSwitcher = mirrorSwitcher,
+				cache = contentCache,
+			)
 		}
 
 		/**

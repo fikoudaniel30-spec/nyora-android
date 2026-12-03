@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import com.nyora.hasan72341.mihon.parsers.model.ContentType
+import com.nyora.hasan72341.mihon.parsers.model.MangaParserSource
 import com.nyora.hasan72341.mihon.parsers.model.MangaSource
 import com.nyora.hasan72341.mihon.parsers.network.CloudFlareHelper
 import com.nyora.hasan72341.mihon.parsers.util.mapToSet
@@ -48,10 +49,18 @@ class MangaSourcesRepository @Inject constructor(
 	private val dao: MangaSourcesDao
 		get() = db.getSourcesDao()
 
-	// The data-driven catalogue is the only first-class source family in the app. Native
-	// Nyora/Mihon sources are intentionally not surfaced through the app source catalog.
-	val allMangaSources: Set<DataDrivenMangaSource>
-		get() = catalogue.sources.toSet()
+	private companion object {
+		val PARSER_SOURCES: Set<MangaSource> = MangaParserSource.entries
+			.filterNot { it.isBroken }
+			.toSet()
+	}
+
+	// The visible catalogue is the full native Kotatsu parser set (1,256
+	// entries, 882 non-broken in this build). The data-driven rows stay
+	// resolvable for legacy `data:` IDs (history, favourites, downloads) but
+	// are no longer listed as sources.
+	val allMangaSources: Set<MangaSource>
+		get() = PARSER_SOURCES
 
 	val totalSourcesCountGated: Int
 		get() = if (settings.isSourcesUnlocked) allMangaSources.size else 0
@@ -310,8 +319,7 @@ class MangaSourcesRepository @Inject constructor(
 				// arrival (the app is otherwise source-less), subject to the onboarding language
 				// filter; other kinds follow the user setting.
 				isEnabled = isAllEnabled || (
-					x is DataDrivenMangaSource &&
-						(langPref.isEmpty() || x.localeCode() in langPref)
+						langPref.isEmpty() || x.localeCode() in langPref
 					),
 				source = x.name,
 				sortKey = ++maxSortKey,
@@ -427,7 +435,9 @@ class MangaSourcesRepository @Inject constructor(
 		if (startsWith("content:")) {
 			return com.nyora.hasan72341.core.model.MangaSource(this)
 		}
-		return null
+		// Native Kotatsu parser sources are persisted by their enum name.
+		return com.nyora.hasan72341.core.model.MangaSource(this)
+			.takeUnless { it == com.nyora.hasan72341.core.model.UnknownMangaSource }
 	}
 }
 
