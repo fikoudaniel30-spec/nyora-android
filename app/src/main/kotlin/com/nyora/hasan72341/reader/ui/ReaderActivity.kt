@@ -200,7 +200,7 @@ class ReaderActivity :
         viewModel.isZoomControlsEnabled.observe(this) {
             viewBinding.zoomControl.isVisible = it
         }
-        addMenuProvider(ReaderMenuProvider(viewModel, ::translateCurrentPage))
+        addMenuProvider(ReaderMenuProvider(viewModel, ::translateCurrentPage, ::openAiAssistant))
 
         foldSupport.start()
         foldSupport.fold.observe(this) { onFoldChanged() }
@@ -661,6 +661,10 @@ class ReaderActivity :
 
     private fun translateCurrentPage() {
         readerManager.translateCurrentPage()
+    }
+
+    private fun openAiAssistant() {
+        AiAssistantSheet(this, viewModel).show()
     }
 
 
