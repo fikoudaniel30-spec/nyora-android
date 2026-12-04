@@ -930,4 +930,8 @@
     <string name="assistant_capture_notification_text">L\'assistant utilise la capture pour répondre. Touche « Arrêter » quand tu as fini.</string>
     <string name="assistant_capture_stop">Arrêter</string>
     <string name="floating_assistant_toggle_hint">La bulle apparaît dans Yomiko et disparaît quand tu quittes l\'application.</string>
+    <string name="ai_model_picker">Choisir un modèle disponible</string>
+    <string name="ai_model_picker_summary">Lit la liste /models de l\'endpoint pour choisir un modèle qui existe</string>
+    <string name="ai_models_empty">L\'endpoint n\'a pas renvoyé de liste de modèles. Vérifiez l\'URL et la clé API.</string>
+    <string name="ai_model_selected">Modèle défini sur %1$s</string>
 </resources>

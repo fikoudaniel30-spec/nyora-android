@@ -1104,4 +1104,8 @@
 	<string name="assistant_capture_notification_text">The assistant uses the screen capture to answer. Tap “Stop” when you are done.</string>
 	<string name="assistant_capture_stop">Stop</string>
 	<string name="floating_assistant_toggle_hint">The bubble appears inside Yomiko and disappears when you leave the app.</string>
+	<string name="ai_model_picker">Choose available model</string>
+	<string name="ai_model_picker_summary">Reads the endpoint\'s /models list, so you pick a model that exists</string>
+	<string name="ai_models_empty">The endpoint did not return a model list. Check the API endpoint and key.</string>
+	<string name="ai_model_selected">Model set to %1$s</string>
 </resources>

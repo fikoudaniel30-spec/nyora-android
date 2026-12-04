@@ -41,7 +41,42 @@ class AiTranslateSettingsFragment : BasePreferenceFragment(R.string.ai_settings_
 				testConnection()
 				true
 			}
+
+			KEY_MODEL_PICKER -> {
+				pickModel()
+				true
+			}
+
 			else -> super.onPreferenceTreeClick(preference)
+		}
+	}
+
+	/**
+	 * Reads GET <endpoint>/models and lets the user pick a model that actually
+	 * exists there. This is how a custom OpenAI-compatible endpoint (NVIDIA,
+	 * OpenRouter, vLLM, ...) is configured without guessing an id.
+	 */
+	private fun pickModel() {
+		viewLifecycleScope.launch {
+			val models = aiRepository.fetchModels()
+			if (!isAdded) {
+				return@launch
+			}
+			val root = view ?: return@launch
+			if (models.isEmpty()) {
+				Snackbar.make(root, R.string.ai_models_empty, Snackbar.LENGTH_LONG).show()
+				return@launch
+			}
+			com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+				.setTitle(R.string.ai_model_picker)
+				.setItems(models.toTypedArray()) { _, index ->
+					val model = models[index]
+					settings.aiModel = model
+					findPreference<Preference>(KEY_MODEL)?.summary = model
+					Snackbar.make(root, getString(R.string.ai_model_selected, model), Snackbar.LENGTH_SHORT).show()
+				}
+				.setNegativeButton(android.R.string.cancel, null)
+				.show()
 		}
 	}
 
@@ -64,5 +99,7 @@ class AiTranslateSettingsFragment : BasePreferenceFragment(R.string.ai_settings_
 
 	private companion object {
 		const val KEY_TEST_CONNECTION = "ai_test_connection"
+		const val KEY_MODEL_PICKER = "ai_model_picker"
+		const val KEY_MODEL = "ai_model"
 	}
 }
