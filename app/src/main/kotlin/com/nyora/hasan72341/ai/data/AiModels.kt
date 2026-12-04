@@ -1,5 +1,6 @@
 package com.nyora.hasan72341.ai.data
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -27,6 +28,31 @@ data class ChatResponse(
 @Serializable
 data class ChatChoice(
 	val message: ChatMessage
+)
+
+// --- Vision (screen understanding) ---
+
+@Serializable
+data class VisionImageUrl(val url: String)
+
+@Serializable
+data class VisionPart(
+	val type: String,
+	val text: String? = null,
+	@SerialName("image_url") val imageUrl: VisionImageUrl? = null,
+)
+
+@Serializable
+data class VisionMessage(
+	val role: String,
+	val content: List<VisionPart>,
+)
+
+@Serializable
+data class VisionRequest(
+	val model: String,
+	val messages: List<VisionMessage>,
+	val temperature: Float = 0.3f,
 )
 
 // --- Chapter-wise Structured Data ---

@@ -1,10 +1,6 @@
 package com.nyora.hasan72341.settings
 
-import android.content.Intent
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.widget.Toast
 import androidx.preference.Preference
 import androidx.preference.SwitchPreferenceCompat
@@ -16,7 +12,6 @@ import com.nyora.hasan72341.ai.data.ChatMessage
 import com.nyora.hasan72341.core.prefs.AppSettings
 import com.nyora.hasan72341.core.ui.BasePreferenceFragment
 import com.nyora.hasan72341.core.util.ext.viewLifecycleScope
-import com.nyora.hasan72341.main.ui.assistant.FloatingAssistantService
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -30,36 +25,13 @@ class AiTranslateSettingsFragment : BasePreferenceFragment(R.string.ai_settings_
 		addPreferencesFromResource(R.xml.pref_ai_translate)
 		findPreference<SwitchPreferenceCompat>(AppSettings.KEY_FLOATING_ASSISTANT)?.onPreferenceChangeListener =
 			Preference.OnPreferenceChangeListener { _, newValue ->
-				val enabled = newValue == true
-				if (enabled) {
-					if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
-						!Settings.canDrawOverlays(requireContext())
-					) {
-						Toast.makeText(
-							requireContext(),
-							R.string.floating_assistant_permission,
-							Toast.LENGTH_LONG,
-						).show()
-						startActivity(
-							Intent(
-								Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-								Uri.parse("package:${requireContext().packageName}"),
-							),
-						)
-						false
-					} else {
-						// The framework writes the preference after this listener
-						// returns; the service reads it in onCreate, so persist it
-						// first.
-						settings.isFloatingAssistantEnabled = true
-						FloatingAssistantService.start(requireContext())
-						true
-					}
-				} else {
-					settings.isFloatingAssistantEnabled = false
-					FloatingAssistantService.stop(requireContext())
-					true
-				}
+				settings.isFloatingAssistantEnabled = newValue == true
+				Toast.makeText(
+					requireContext(),
+					R.string.floating_assistant_toggle_hint,
+					Toast.LENGTH_SHORT,
+				).show()
+				true
 			}
 	}
 
