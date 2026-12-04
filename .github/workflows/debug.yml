@@ -25,13 +25,16 @@ jobs:
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
+          java-version: '21'
           distribution: 'temurin'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
+
+      - name: Restore stable debug keystore
+        run: base64 -d app/debug.keystore.b64 > app/debug.keystore
 
       - name: Build debug APK
         env:

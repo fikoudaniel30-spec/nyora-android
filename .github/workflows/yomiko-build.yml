@@ -39,6 +39,9 @@ jobs:
             echo 'org.gradle.workers.max=2'
           } >> ~/.gradle/gradle.properties
 
+      - name: Restore stable debug keystore
+        run: base64 -d app/debug.keystore.b64 > app/debug.keystore
+
       - name: Generate Yomiko launcher icon
         run: |
           python3 -m pip install --quiet --break-system-packages pillow
