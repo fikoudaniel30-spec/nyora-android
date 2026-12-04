@@ -69,7 +69,7 @@ class AssistantSheet(private val activity: BaseActivity<*>) : BottomSheetDialog(
 				isDraggable = true
 			}
 		}
-		addMessage(getString(R.string.assistant_hello), fromUser = false)
+		addMessage(activity.getString(R.string.assistant_hello), fromUser = false)
 	}
 
 	// --- Chat ---
@@ -81,7 +81,7 @@ class AssistantSheet(private val activity: BaseActivity<*>) : BottomSheetDialog(
 		binding.input.text?.clear()
 		addMessage(question, fromUser = true)
 		history += ChatMessage("user", question)
-		val typing = addMessage(getString(R.string.assistant_typing), fromUser = false, temporary = true)
+		val typing = addMessage(activity.getString(R.string.assistant_typing), fromUser = false, temporary = true)
 		busy = true
 		binding.buttonSend.isEnabled = false
 		activity.lifecycleScope.launch {
@@ -127,7 +127,7 @@ class AssistantSheet(private val activity: BaseActivity<*>) : BottomSheetDialog(
 
 	fun onScreenCaptureResult(resultCode: Int, data: Intent?) {
 		if (resultCode != android.app.Activity.RESULT_OK || data == null) {
-			addMessage(getString(R.string.assistant_capture_failed), fromUser = false)
+			addMessage(activity.getString(R.string.assistant_capture_failed), fromUser = false)
 			return
 		}
 		ScreenCaptureService.start(activity, resultCode, data)
@@ -140,14 +140,14 @@ class AssistantSheet(private val activity: BaseActivity<*>) : BottomSheetDialog(
 	private fun captureAndAsk() {
 		val bitmap = ScreenCaptureService.instance?.capture()
 		if (bitmap == null) {
-			addMessage(getString(R.string.assistant_capture_failed), fromUser = false)
+			addMessage(activity.getString(R.string.assistant_capture_failed), fromUser = false)
 			return
 		}
 		val question = binding.input.text?.toString()?.trim().orEmpty()
-			.ifBlank { getString(R.string.assistant_screen_default_prompt) }
+			.ifBlank { activity.getString(R.string.assistant_screen_default_prompt) }
 		binding.input.text?.clear()
 		addMessage(question, fromUser = true)
-		val typing = addMessage(getString(R.string.assistant_capturing), fromUser = false, temporary = true)
+		val typing = addMessage(activity.getString(R.string.assistant_capturing), fromUser = false, temporary = true)
 		busy = true
 		binding.buttonSend.isEnabled = false
 		activity.lifecycleScope.launch {
@@ -165,7 +165,7 @@ class AssistantSheet(private val activity: BaseActivity<*>) : BottomSheetDialog(
 			result.onSuccess(::handleAnswer)
 				.onFailure {
 					addMessage(
-						getString(R.string.assistant_vision_failed, it.message ?: it.toString()),
+						activity.getString(R.string.assistant_vision_failed, it.message ?: it.toString()),
 						fromUser = false,
 					)
 				}
@@ -202,7 +202,7 @@ class AssistantSheet(private val activity: BaseActivity<*>) : BottomSheetDialog(
 				"set_theme" -> setTheme(obj.optString("value", "dark"))
 				"set_contrast" -> setContrast(obj.optDouble("value", 0.0).toFloat())
 				"open_settings" -> {
-					router.openSettings()
+					activity.router.openSettings()
 					dismiss()
 				}
 
@@ -263,7 +263,7 @@ class AssistantSheet(private val activity: BaseActivity<*>) : BottomSheetDialog(
 			setBackgroundResource(
 				if (fromUser) R.drawable.bg_assistant_message_user else R.drawable.bg_assistant_message_model,
 			)
-			maxWidth = (resources.displayMetrics.widthPixels * 0.78f).toInt()
+			maxWidth = (activity.resources.displayMetrics.widthPixels * 0.78f).toInt()
 		}
 		val params = LinearLayout.LayoutParams(
 			LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -283,7 +283,7 @@ class AssistantSheet(private val activity: BaseActivity<*>) : BottomSheetDialog(
 		return value.data
 	}
 
-	private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+	private fun dp(value: Int): Int = (value * activity.resources.displayMetrics.density).toInt()
 
 	private fun toast(resId: Int) {
 		Toast.makeText(activity, resId, Toast.LENGTH_SHORT).show()
