@@ -325,7 +325,7 @@ class MangaTranslator @Inject constructor(
 							coroutineScope {
 								originalTexts.map { text ->
 									async {
-										runCatching { googleTranslator.translateCatching(text, targetLang).getOrThrow().translatedText }.getOrElse { text }
+										runCatching { googleTranslator.translateCatching(text, targetLang).getOrThrow().translatedText }.getOrElse { "" }
 									}
 								}.awaitAll()
 							}
@@ -470,7 +470,7 @@ class MangaTranslator @Inject constructor(
 					coroutineScope {
 						originalTexts.map { text ->
 							async {
-								runCatching { googleTranslator.translateCatching(text, targetLang).getOrThrow().translatedText }.getOrElse { text }
+								runCatching { googleTranslator.translateCatching(text, targetLang).getOrThrow().translatedText }.getOrElse { "" }
 							}
 						}.awaitAll()
 					}
@@ -719,16 +719,27 @@ class MangaTranslator @Inject constructor(
 				}
 			}
 
-			// Never leave a detected bubble without text: use the draft, then the
-			// original as the last resort, instead of rendering a blank white box.
-			unrefined.forEach { block ->
-				if (!updates.containsKey(block.id)) {
-					val fallback = block.translatedText.ifBlank { block.originalText }
-					if (fallback.isNotBlank()) {
-						chapterMap[block.id] = fallback
-						updates[block.id] = fallback
-					}
-				}
+			// Every block the batch call forgot gets its own translation call,
+			// so a page never ends up mixing French and the source language.
+			unrefined.filter { it.id !in updates }.forEach { block ->
+				val translated = runCatching {
+					aiRepository.getCompletion(
+						listOf(
+							ChatMessage(
+								"system",
+								"You translate a single manga text to ${settings.aiTargetLang}. " +
+									"Reply with the translation only, without quotes or comments.",
+							),
+							ChatMessage("user", block.originalText),
+						),
+					).getOrThrow().trim()
+				}.getOrNull()?.takeIf { it.isNotBlank() }
+				val finalText = translated
+					?: block.translatedText.takeIf { it.isNotBlank() && it != block.originalText }
+					?: block.originalText
+				chapterMap[block.id] = finalText
+				updates[block.id] = finalText
+				mtCache[chapterId]?.remove(block.id)
 			}
 
 			if (updates.isNotEmpty()) {
