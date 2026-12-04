@@ -32,27 +32,14 @@ class AiRepository @Inject constructor(
 
 	suspend fun getCompletion(messages: List<ChatMessage>, useJsonMode: Boolean = false): Result<String> = withContext(Dispatchers.IO) {
 		runCatchingCancellable {
-			val endpoint = settings.aiEndpoint.removeSuffix("/")
-			var model = settings.aiModel
-			var response = postCompletion(endpoint, model, messages, useJsonMode)
-
-			// A 404 almost always means "this model id does not exist on this
-			// endpoint" (e.g. the default gpt-4o-mini against a router that only
-			// serves deepseek). Ask the endpoint what it actually offers, switch
-			// to the first model, remember it, and retry once.
-			if (response.code == 404) {
-				val available = fetchModels(endpoint)
-				if (available.isNotEmpty() && model !in available) {
-					model = available.first()
-					settings.aiModel = model
-					response.close()
-					response = postCompletion(endpoint, model, messages, useJsonMode)
-				}
-			}
-
+			val model = settings.aiModel
+			val response = postCompletion(model, messages, useJsonMode)
 			val body = response.body?.string()
 			if (!response.isSuccessful) {
-				throw IOException("HTTP ${response.code}: ${body?.take(300).orEmpty()}")
+				throw IOException(
+					"HTTP ${response.code}: ${body?.take(300).orEmpty()} " +
+						"(endpoint: ${completionUrl()}, model: $model)",
+				)
 			}
 			if (body.isNullOrBlank()) {
 				throw IOException("Empty response")
@@ -62,28 +49,23 @@ class AiRepository @Inject constructor(
 		}
 	}
 
-	private suspend fun postCompletion(
-		endpoint: String,
-		model: String,
-		messages: List<ChatMessage>,
-		useJsonMode: Boolean,
-	): Response {
-		val requestBody = ChatRequest(
-			model = model,
-			messages = messages,
-			response_format = if (useJsonMode) ResponseFormat("json_object") else null,
-		)
-		val request = Request.Builder()
-			.url("$endpoint/chat/completions")
-			.header("Authorization", "Bearer ${settings.aiApiKey}")
-			.post(json.encodeToString(requestBody).toRequestBody("application/json".toMediaType()))
-			.build()
-		return okHttp.newCall(request).await()
+	/** The chat-completions URL, tolerating a base URL or a full URL pasted by the user. */
+	private fun completionUrl(): String {
+		val base = settings.aiEndpoint.trim().trimEnd('/')
+		return if (base.endsWith("/chat/completions")) base else "$base/chat/completions"
 	}
 
-	private suspend fun fetchModels(endpoint: String): List<String> = runCatching {
+	/** The API root, for /models. */
+	fun modelsUrl(): String {
+		val base = settings.aiEndpoint.trim().trimEnd('/')
+			.removeSuffix("/chat/completions")
+		return if (base.endsWith("/models")) base else "$base/models"
+	}
+
+	/** The models advertised by the configured endpoint, for the settings picker. */
+	suspend fun fetchModels(): List<String> = runCatching {
 		val request = Request.Builder()
-			.url("$endpoint/models")
+			.url(modelsUrl())
 			.header("Authorization", "Bearer ${settings.aiApiKey}")
 			.get()
 			.build()
@@ -95,6 +77,24 @@ class AiRepository @Inject constructor(
 		val data = json.parseToJsonElement(body).jsonObject["data"]?.jsonArray ?: return@runCatching emptyList()
 		data.mapNotNull { it.jsonObject["id"]?.jsonPrimitive?.content }
 	}.getOrDefault(emptyList())
+
+	private suspend fun postCompletion(
+		model: String,
+		messages: List<ChatMessage>,
+		useJsonMode: Boolean,
+	): Response {
+		val requestBody = ChatRequest(
+			model = model,
+			messages = messages,
+			response_format = if (useJsonMode) ResponseFormat("json_object") else null,
+		)
+		val request = Request.Builder()
+			.url(completionUrl())
+			.header("Authorization", "Bearer ${settings.aiApiKey}")
+			.post(json.encodeToString(requestBody).toRequestBody("application/json".toMediaType()))
+			.build()
+		return okHttp.newCall(request).await()
+	}
 
 	/**
 	 * Sends a screenshot to a vision-capable model. Any OpenAI-compatible

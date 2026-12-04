@@ -70,6 +70,11 @@
 			app:useSimpleSummaryProvider="true" />
 
 		<Preference
+			android:key="ai_model_picker"
+			android:summary="@string/ai_model_picker_summary"
+			android:title="@string/ai_model_picker" />
+
+		<Preference
 			android:key="ai_test_connection"
 			android:title="@string/ai_test_connection" />
 
