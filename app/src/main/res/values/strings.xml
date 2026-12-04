@@ -1088,4 +1088,20 @@
 	<string name="assistant_close">Close</string>
 	<string name="assistant_theme_changed">Theme updated</string>
 	<string name="assistant_contrast_changed">Reader contrast updated</string>
+	<string name="assistant_subtitle">Your reading companion</string>
+	<string name="assistant_hello">Hi! I\'m Yomiko. Ask me anything, ask me to change the theme or the contrast, to back up your library, or tap “See my screen” so I can help with what\'s on it.</string>
+	<string name="assistant_typing">…</string>
+	<string name="assistant_see_screen">See my screen</string>
+	<string name="assistant_capturing">Looking at your screen…</string>
+	<string name="assistant_capture_failed">I couldn\'t read the screen. Try again and allow the capture.</string>
+	<string name="assistant_vision_failed">This AI model may not accept images: %1$s</string>
+	<string name="assistant_screen_default_prompt">What do you see on my screen? Help me with it.</string>
+	<string name="assistant_quick_theme">Theme</string>
+	<string name="assistant_quick_contrast">Contrast</string>
+	<string name="assistant_quick_backup">Backup</string>
+	<string name="assistant_capture_channel">Assistant screen capture</string>
+	<string name="assistant_capture_notification_title">Yomiko can see your screen</string>
+	<string name="assistant_capture_notification_text">The assistant uses the screen capture to answer. Tap “Stop” when you are done.</string>
+	<string name="assistant_capture_stop">Stop</string>
+	<string name="floating_assistant_toggle_hint">The bubble appears inside Yomiko and disappears when you leave the app.</string>
 </resources>
