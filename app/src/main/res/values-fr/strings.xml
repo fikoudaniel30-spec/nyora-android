@@ -914,4 +914,20 @@
     <string name="assistant_close">Fermer</string>
     <string name="assistant_theme_changed">Thème mis à jour</string>
     <string name="assistant_contrast_changed">Contraste du lecteur mis à jour</string>
+    <string name="assistant_subtitle">Ton compagnon de lecture</string>
+    <string name="assistant_hello">Salut ! Je suis Yomiko. Pose-moi une question, demande-moi de changer le thème ou le contraste, de sauvegarder ta bibliothèque, ou touche « Voir mon écran » pour que je t\'aide sur ce que tu affiches.</string>
+    <string name="assistant_typing">…</string>
+    <string name="assistant_see_screen">Voir mon écran</string>
+    <string name="assistant_capturing">Je regarde ton écran…</string>
+    <string name="assistant_capture_failed">Je n\'ai pas pu lire l\'écran. Réessaie et autorise la capture.</string>
+    <string name="assistant_vision_failed">Ce modèle IA n\'accepte peut-être pas les images : %1$s</string>
+    <string name="assistant_screen_default_prompt">Que vois-tu sur mon écran ? Aide-moi avec ça.</string>
+    <string name="assistant_quick_theme">Thème</string>
+    <string name="assistant_quick_contrast">Contraste</string>
+    <string name="assistant_quick_backup">Sauvegarde</string>
+    <string name="assistant_capture_channel">Capture d\'écran de l\'assistant</string>
+    <string name="assistant_capture_notification_title">Yomiko peut voir ton écran</string>
+    <string name="assistant_capture_notification_text">L\'assistant utilise la capture pour répondre. Touche « Arrêter » quand tu as fini.</string>
+    <string name="assistant_capture_stop">Arrêter</string>
+    <string name="floating_assistant_toggle_hint">La bulle apparaît dans Yomiko et disparaît quand tu quittes l\'application.</string>
 </resources>
