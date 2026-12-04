@@ -3,12 +3,14 @@ package com.nyora.hasan72341.core.ui
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.CallSuper
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -24,11 +26,16 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import com.nyora.hasan72341.BuildConfig
 import com.nyora.hasan72341.R
+import com.nyora.hasan72341.backups.domain.BackupUtils
+import com.nyora.hasan72341.backups.domain.NyoraBackupFiles
+import com.nyora.hasan72341.backups.ui.backup.BackupService
 import com.nyora.hasan72341.core.exceptions.resolve.ExceptionResolver
 import com.nyora.hasan72341.core.nav.AppRouter
 import com.nyora.hasan72341.core.ui.util.ActionModeDelegate
 import com.nyora.hasan72341.core.ui.util.FrameRateManager
 import com.nyora.hasan72341.core.util.ext.isWebViewUnavailable
+import com.nyora.hasan72341.main.ui.assistant.AssistantSheet
+import com.nyora.hasan72341.main.ui.assistant.FloatingAssistantBubble
 import com.nyora.hasan72341.main.ui.protect.ScreenshotPolicyHelper
 import androidx.appcompat.R as appcompatR
 
@@ -49,6 +56,24 @@ abstract class BaseActivity<B : ViewBinding> :
 	val actionModeDelegate = ActionModeDelegate()
 
 	private lateinit var entryPoint: BaseActivityEntryPoint
+
+	private var assistantBubble: FloatingAssistantBubble? = null
+	private var pendingAssistantSheet: AssistantSheet? = null
+
+	private val assistantScreenCapture = registerForActivityResult(
+		ActivityResultContracts.StartActivityForResult(),
+	) { result ->
+		pendingAssistantSheet?.onScreenCaptureResult(result.resultCode, result.data)
+		pendingAssistantSheet = null
+	}
+
+	private val assistantBackup = registerForActivityResult(
+		ActivityResultContracts.CreateDocument(NyoraBackupFiles.MIME_TYPE),
+	) { uri ->
+		if (uri != null) {
+			BackupService.start(this, uri)
+		}
+	}
 
 	override fun attachBaseContext(newBase: Context) {
 		entryPoint = EntryPointAccessors.fromApplication<BaseActivityEntryPoint>(newBase.applicationContext)
@@ -165,6 +190,40 @@ abstract class BaseActivity<B : ViewBinding> :
 		} else {
 			finishAfterTransition()
 		}
+	}
+
+	fun requestScreenCapture(sheet: AssistantSheet) {
+		pendingAssistantSheet = sheet
+		val manager = getSystemService(MediaProjectionManager::class.java)
+		assistantScreenCapture.launch(manager.createScreenCaptureIntent())
+	}
+
+	fun requestBackup() {
+		assistantBackup.launch(BackupUtils.generateFileName(this))
+	}
+
+	private fun refreshAssistantBubble() {
+		if (entryPoint.settings.isFloatingAssistantEnabled) {
+			if (assistantBubble == null) {
+				assistantBubble = FloatingAssistantBubble.attach(this) {
+					AssistantSheet(this).show()
+				}
+			}
+		} else if (assistantBubble != null) {
+			assistantBubble?.detach()
+			assistantBubble = null
+		}
+	}
+
+	override fun onResume() {
+		super.onResume()
+		refreshAssistantBubble()
+	}
+
+	override fun onPause() {
+		assistantBubble?.detach()
+		assistantBubble = null
+		super.onPause()
 	}
 
 	override fun isNsfwContent(): Flow<Boolean> = flowOf(false)
