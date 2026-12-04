@@ -128,7 +128,10 @@ interface MangaRepository {
 		}
 
 		private fun createParserRepository(source: MangaParserSource): MangaRepository {
-			val parser = org.koitharu.kotatsu.parsers.newParser(source, loaderContext)
+			// The parser factory is an abstract member of MangaLoaderContext, exactly
+			// how the Kotatsu app instantiates its parsers. The top-level newParser()
+			// is not resolvable through its package in Kotlin.
+			val parser = loaderContext.newParserInstance(source)
 			return ParserMangaRepository(
 				parser = parser,
 				mirrorSwitcher = mirrorSwitcher,
