@@ -48,7 +48,15 @@ jobs:
           python3 .github/scripts/make_icon.py
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }} --stacktrace --no-build-cache --no-configuration-cache
+        run: |
+          set +e
+          ./gradlew assembleDebug -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }} --stacktrace --no-build-cache --no-configuration-cache > /tmp/build.log 2>&1
+          CODE=$?
+          # Surface compile/resource errors as check annotations so they can be
+          # read through the API even when the raw job log needs admin rights.
+          grep -E "^e: |error: |Unresolved reference|Type mismatch|What went wrong|Execution failed" /tmp/build.log | head -30 | sed 's/^/::error::/' || true
+          tail -30 /tmp/build.log
+          exit $CODE
 
       - name: Prepare artifact
         run: |
